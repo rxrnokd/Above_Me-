@@ -215,10 +215,10 @@ export class App {
   private fitRadius(animate = true): void {
     if (!this.observer) return;
     const b = bboxAround(this.observer.lat, this.observer.lon, this.settings.radiusKm * 1000 * 1.08);
-    const narrow = window.innerWidth < 760;
-    const padding = narrow
-      ? { top: 140, bottom: Math.round(window.innerHeight * 0.44), left: 16, right: 16 }
-      : { top: 84, bottom: 44, left: 344, right: 344 };
+    // 실제 패널 위치를 읽어서 반경 원이 패널에 가리지 않는 영역에 맞춘다
+    this.measureInsets();
+    const { top, right, bottom, left } = this.insets;
+    const padding = { top: Math.round(top), right: Math.round(right), bottom: Math.round(bottom), left: Math.round(left) };
     // 패딩이 지도보다 크면 MapLibre 가 경고하므로 보정
     const w = this.map.getContainer().clientWidth;
     const h = this.map.getContainer().clientHeight;

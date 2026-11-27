@@ -165,7 +165,7 @@ export class FlightStore {
         this.trailCache.delete(a.icao24);
         setBase(f, a, resp.time);
         this.flights.set(f.id, f);
-        this.pushTrail(f, a, resp.time);
+        this.pushTrail(f, a, f.baseT);
         this.step(f, now);
         continue;
       }
