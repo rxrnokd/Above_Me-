@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#05090e" />
+    <meta name="description" content="지금 내 머리 위를 지나는 비행기를 실시간으로 — OpenSky Network 데이터 기반 레이더" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Above Me — 내 머리 위 비행기</title>
+  </head>
+  <body>
+    <div id="app">
+      <div id="map" aria-label="비행기 지도"></div>
+      <div id="sky" class="sky" hidden aria-label="하늘 시점 레이더"></div>
+
+      <header class="topbar">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-opacity=".5" />
+            <circle cx="16" cy="16" r="8" fill="none" stroke="currentColor" stroke-opacity=".35" />
+            <path d="M16 16 L16 2 A14 14 0 0 1 28.1 9 Z" fill="currentColor" fill-opacity=".35" />
+            <circle cx="16" cy="16" r="2" fill="currentColor" />
+          </svg>
+          <div>
+            <div class="brand-name">ABOVE<span>·</span>ME</div>
+            <div class="brand-sub">LIVE SKY RADAR</div>
+          </div>
+        </div>
+
+        <div class="seg" role="tablist" aria-label="모드">
+          <button class="seg-btn" data-mode="local" role="tab">📡 내 머리 위</button>
+          <button class="seg-btn" data-mode="world" role="tab">🌐 전 세계</button>
+        </div>
+
+        <div class="seg seg-view" role="tablist" aria-label="보기">
+          <button class="seg-btn" data-view="map" role="tab">지도</button>
+          <button class="seg-btn" data-view="sky" role="tab">하늘 시점</button>
+        </div>
+
+        <div class="status" id="status">
+          <span class="status-dot"></span>
+          <span class="status-label">연결 중…</span>
+          <span class="status-detail"></span>
+        </div>
+      </header>
+
+      <aside class="panel panel-left" id="panel-left">
+        <section class="card" id="loc-card">
+          <div class="card-title">관측 위치</div>
+          <div class="loc-line" id="loc-line">위치를 확인하는 중…</div>
+          <div class="btn-row">
+            <button class="btn" id="btn-locate">◎ 내 위치</button>
+            <button class="btn" id="btn-pick">📌 지도에서 지정</button>
+          </div>
+          <label class="slider">
+            <span>반경 <b id="radius-value">50</b> km</span>
+            <input type="range" id="radius" min="5" max="200" step="5" value="50" />
+          </label>
+          <label class="switch">
+            <input type="checkbox" id="notify-toggle" />
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+            <span>반경에 들어오면 알림</span>
+          </label>
+          <label class="switch" id="mirror-row" hidden>
+            <input type="checkbox" id="mirror-toggle" />
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+            <span>지도 방향 (동쪽을 오른쪽에)</span>
+          </label>
+        </section>
+
+        <section class="card card-list">
+          <div class="card-title">
+            근처 비행기 <span class="badge" id="nearby-count">0</span>
+            <span class="muted small">가까운 순</span>
+          </div>
+          <ol class="flight-list" id="nearby-list"></ol>
+        </section>
+      </aside>
+
+      <aside class="panel panel-right" id="panel-right">
+        <section class="card info-card" id="info-card" hidden></section>
+
+        <section class="card" id="stats-card">
+          <div class="card-title">통계 <span class="muted small" id="stats-scope">화면 안</span></div>
+          <div class="stats">
+            <div class="stat">
+              <div class="stat-label">보이는 비행기</div>
+              <div class="stat-value" id="stat-count">0</div>
+            </div>
+            <button class="stat stat-link" id="stat-high">
+              <div class="stat-label">가장 높이</div>
+              <div class="stat-value" id="stat-high-value">—</div>
+              <div class="stat-sub" id="stat-high-cs"></div>
+            </button>
+            <button class="stat stat-link" id="stat-fast">
+              <div class="stat-label">가장 빠르게</div>
+              <div class="stat-value" id="stat-fast-value">—</div>
+              <div class="stat-sub" id="stat-fast-cs"></div>
+            </button>
+          </div>
+          <div class="legend">
+            <div class="legend-bar" id="legend-bar"></div>
+            <div class="legend-scale">
+              <span>0</span><span>3</span><span>6</span><span>9</span><span>13 km</span>
+            </div>
+            <div class="legend-ground"><span class="dot-ground"></span>지상</div>
+          </div>
+        </section>
+
+        <section class="card card-source">
+          <div class="card-title">데이터</div>
+          <div class="seg seg-small" id="source-seg">
+            <button class="seg-btn" data-source="opensky">실시간 (OpenSky)</button>
+            <button class="seg-btn" data-source="mock">모의 (Mock)</button>
+          </div>
+          <div class="source-meta" id="source-meta"></div>
+          <div class="credit muted small">
+            항공기 데이터: <a href="https://opensky-network.org" target="_blank" rel="noopener">The OpenSky Network</a>
+          </div>
+        </section>
+      </aside>
+
+      <div class="banner" id="banner" hidden></div>
+      <div class="pick-hint" id="pick-hint" hidden>지도를 클릭해서 관측 위치를 지정하세요 · <button class="link" id="pick-cancel">취소</button></div>
+      <div class="toasts" id="toasts" aria-live="polite"></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
